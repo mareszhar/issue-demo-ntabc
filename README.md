@@ -1,4 +1,4 @@
-# Nuxt Typecheck Autoimport Boundary Repro
+# Nuxt Typecheck Autoimport Boundary Conflation Repro
 
 Minimal Nuxt 4 repro for app/server autoimport scope leaking during typecheck.
 

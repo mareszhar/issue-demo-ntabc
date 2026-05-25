@@ -13,7 +13,9 @@ bun run typecheck
 
 `nuxt typecheck` reports errors in `server/api/someEndpoint.post.ts`.
 
-The endpoint calls `doSomething(10)`, which is valid in a server file because `server/utils/doSomething.ts` accepts a number. During typecheck, though, the call is checked against `app/utils/doSomething.ts`, which expects a string and returns an object without a `length` property instead of a `quantity` one.
+The endpoint calls `doSomething(10)`, which is valid in a server file because `server/utils/doSomething.ts` accepts a number.
+
+During typecheck, though, the call is checked against `app/utils/doSomething.ts`, which expects a string and returns an object with a `length` property instead of a `quantity` one.
 
 ```txt
 server/api/someEndpoint.post.ts:4:30 - error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
@@ -27,9 +29,11 @@ server/api/someEndpoint.post.ts:5:29 - error TS2339: Property 'quantity' does no
 
 ## Expected
 
-Server files should resolve bare autoimports from the server environment. App-only autoimports should not be considered available in `/server`, just as server-only autoimports are not app globals.
+App-only autoimports should not be considered available in `/server`, just as server-only autoimports are not app globals.
 
-This should match env-scoped tooling behavior: ESLint can distinguish app/server boundaries, but typecheck currently conflates them.
+Server files should resolve bare autoimports from the server environment.
+
+This should match env-scoped tooling behavior: ESLint can distinguish app/server boundaries, but `nuxt typecheck` currently conflates them.
 
 ## Why It Happens
 
@@ -50,8 +54,11 @@ bun run typecheck:split
 ```
 
 The app pass still fails because `.nuxt/tsconfig.app.json` itself imports Nitro route types.
+
 The server pass alone succeeds with `bun run typecheck:server`.
 
 ## Possible Direction
 
-Avoid evaluating server route modules inside the app project type graph. Nitro route response types could be generated without importing handlers from the app tsconfig, or those handler imports could belong only to the server project.
+Avoid evaluating server route modules inside the app project type graph.
+
+Nitro route response types could be generated without importing handlers from the app tsconfig, or those handler imports could belong only to the server project.
